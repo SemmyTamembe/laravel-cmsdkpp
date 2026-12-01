@@ -1,1 +1,420 @@
-//
+let activeDropdown = null;
+
+function setActiveDropdown(dropdownId) {
+    activeDropdown = dropdownId;
+
+    document.querySelectorAll('[data-dropdown-toggle]').forEach((button) => {
+        const panel = document.getElementById(button.getAttribute('aria-controls'));
+        const isActive = button.dataset.dropdownToggle === activeDropdown;
+
+        button.setAttribute('aria-expanded', String(isActive));
+
+        if (panel) {
+            panel.hidden = !isActive;
+            panel.classList.toggle('hidden', !isActive);
+        }
+    });
+}
+
+function resetNavigationState() {
+    const navigation = document.getElementById('dkpp-primary-nav');
+    const menuButton = document.getElementById('dkpp-menu-toggle');
+
+    setActiveDropdown(null);
+
+    if (!navigation || !menuButton) {
+        return;
+    }
+
+    menuButton.setAttribute('aria-expanded', 'false');
+    menuButton.setAttribute('aria-label', 'Buka navigasi');
+    navigation.classList.add('hidden');
+}
+
+function initializeNavigation() {
+    const clock = document.getElementById('dkpp-wit-clock');
+    const menuButton = document.getElementById('dkpp-menu-toggle');
+    const navigation = document.getElementById('dkpp-primary-nav');
+
+    if (!clock || !menuButton || !navigation) {
+        return;
+    }
+
+    const dropdownButtons = Array.from(navigation.querySelectorAll('[data-dropdown-toggle]'));
+    const topLevelItems = Array.from(navigation.querySelectorAll(':scope > ul > li'));
+
+    const setMobileNavigation = (open) => {
+        menuButton.setAttribute('aria-expanded', String(open));
+        menuButton.setAttribute('aria-label', open ? 'Tutup navigasi' : 'Buka navigasi');
+        navigation.classList.toggle('hidden', !open);
+    };
+
+    const closeNavigation = () => {
+        setActiveDropdown(null);
+        setMobileNavigation(false);
+    };
+
+    const topLevelControl = (item) => item?.querySelector(':scope > a, :scope > .nav-dropdown > [data-dropdown-toggle]');
+    const dropdownButtonFor = (element) => {
+        const button = element.closest('[data-dropdown-toggle]');
+
+        if (button) {
+            return button;
+        }
+
+        const panel = element.closest('.nav-dropdown-menu');
+
+        return panel
+            ? dropdownButtons.find((candidate) => candidate.getAttribute('aria-controls') === panel.id)
+            : null;
+    };
+
+    const dateFormatter = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jayapura',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
+    const timeFormatter = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jayapura',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+    });
+    const updateClock = () => {
+        const now = new Date();
+        clock.textContent = `${dateFormatter.format(now)} · ${timeFormatter.format(now)} WIT`;
+    };
+
+    resetNavigationState();
+    dropdownButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+            setActiveDropdown(activeDropdown === button.dataset.dropdownToggle
+                ? null
+                : button.dataset.dropdownToggle);
+        });
+    });
+
+    menuButton.addEventListener('click', () => {
+        const isExpanded = menuButton.getAttribute('aria-expanded') === 'true';
+
+        if (isExpanded) {
+            closeNavigation();
+            return;
+        }
+
+        setMobileNavigation(true);
+    });
+
+    navigation.querySelectorAll('.nav-dropdown-menu a').forEach((link) => {
+        link.addEventListener('click', closeNavigation);
+    });
+
+    document.addEventListener('click', (event) => {
+        if (
+            event.target instanceof Node
+            && !navigation.contains(event.target)
+            && !menuButton.contains(event.target)
+        ) {
+            closeNavigation();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeNavigation();
+        }
+    });
+
+    window.addEventListener('scroll', closeNavigation, { passive: true });
+
+    navigation.addEventListener('keydown', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+
+        if (!target) {
+            return;
+        }
+
+        const dropdownButton = dropdownButtonFor(target);
+
+        if (event.key === 'Escape') {
+            const shouldFocusDropdownButton = activeDropdown !== null && dropdownButton !== null;
+            const shouldFocusMenuButton = menuButton.getAttribute('aria-expanded') === 'true';
+
+            closeNavigation();
+
+            if (shouldFocusDropdownButton) {
+                dropdownButton.focus();
+            } else if (shouldFocusMenuButton) {
+                menuButton.focus();
+            }
+
+            event.preventDefault();
+            return;
+        }
+
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            if (!dropdownButton) {
+                return;
+            }
+
+            const panel = document.getElementById(dropdownButton.getAttribute('aria-controls'));
+            const links = panel ? Array.from(panel.querySelectorAll('a')) : [];
+
+            if (target.matches('[data-dropdown-toggle]')) {
+                setActiveDropdown(dropdownButton.dataset.dropdownToggle);
+                links[event.key === 'ArrowDown' ? 0 : links.length - 1]?.focus();
+                event.preventDefault();
+                return;
+            }
+
+            const linkIndex = links.indexOf(target);
+
+            if (linkIndex !== -1 && links.length > 0) {
+                const nextIndex = event.key === 'ArrowDown'
+                    ? (linkIndex + 1) % links.length
+                    : (linkIndex - 1 + links.length) % links.length;
+                links[nextIndex].focus();
+                event.preventDefault();
+            }
+
+            return;
+        }
+
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+            return;
+        }
+
+        const currentItem = target.closest('#dkpp-primary-nav > ul > li');
+        const itemIndex = topLevelItems.indexOf(currentItem);
+
+        if (itemIndex === -1) {
+            return;
+        }
+
+        const offset = event.key === 'ArrowRight' ? 1 : -1;
+        const nextItem = topLevelItems[(itemIndex + offset + topLevelItems.length) % topLevelItems.length];
+        topLevelControl(nextItem)?.focus();
+        event.preventDefault();
+    });
+
+    updateClock();
+    window.setInterval(updateClock, 1000);
+}
+
+function initializeTicketTracking() {
+    const dialog = document.querySelector('[data-ticket-dialog]');
+    const form = document.querySelector('[data-ticket-track-form]');
+
+    if (!dialog || !form) {
+        return;
+    }
+
+    const ticketInput = form.querySelector('[name="ticket_number"]');
+    const result = dialog.querySelector('[data-ticket-result]');
+    const submitButton = form.querySelector('[data-ticket-submit]');
+
+    if (!ticketInput || !result || !submitButton) {
+        console.error('Elemen formulir pelacakan tiket tidak lengkap.');
+        return;
+    }
+
+    const setResultState = (state, message) => {
+        result.dataset.state = state;
+        result.setAttribute('role', state === 'error' || state === 'offline' ? 'alert' : 'status');
+        result.setAttribute('aria-live', state === 'error' || state === 'offline' ? 'assertive' : 'polite');
+        result.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+        result.textContent = message;
+        result.classList.remove('hidden');
+    };
+
+    document.querySelectorAll('[data-ticket-open]').forEach((button) => {
+        button.addEventListener('click', () => {
+            if (button.dataset.ticketNumber) {
+                ticketInput.value = button.dataset.ticketNumber;
+            }
+
+            result.textContent = '';
+            result.classList.add('hidden');
+            result.dataset.state = '';
+
+            if (typeof dialog.showModal !== 'function') {
+                console.error('Browser tidak mendukung dialog pelacakan tiket.');
+                setResultState('error', 'Dialog pelacakan tidak didukung pada browser ini.');
+
+                return;
+            }
+
+            dialog.showModal();
+            window.dkppScrollControl?.pause('ticket-dialog');
+            ticketInput.focus();
+        });
+    });
+
+    dialog.addEventListener('close', () => {
+        window.dkppScrollControl?.resume('ticket-dialog');
+    });
+
+    dialog.querySelectorAll('[data-ticket-close]').forEach((button) => {
+        button.addEventListener('click', () => dialog.close());
+    });
+
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+            dialog.close();
+        }
+    });
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        setResultState('loading', 'Memeriksa nomor tiket…');
+        submitButton.disabled = true;
+
+        try {
+            let response;
+
+            try {
+                response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    },
+                    body: new FormData(form),
+                });
+            } catch (error) {
+                console.error('Layanan pelacakan tiket tidak dapat dijangkau.', error);
+                setResultState('offline', 'Tidak dapat menghubungi layanan pelacakan. Periksa koneksi lalu coba kembali.');
+                return;
+            }
+
+            let payload;
+
+            try {
+                payload = await response.json();
+            } catch (error) {
+                console.error('Respons layanan pelacakan bukan JSON yang valid.', error);
+                setResultState('error', 'Respons layanan tidak dapat dibaca. Silakan coba kembali.');
+                return;
+            }
+
+            if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+                console.error('Respons layanan pelacakan memiliki format yang tidak valid.');
+                setResultState('error', 'Status tiket tidak dapat dimuat. Silakan coba kembali.');
+                return;
+            }
+
+            if (!response.ok) {
+                const message = response.status === 404 && typeof payload.message === 'string'
+                    ? payload.message
+                    : response.status === 422
+                        ? 'Masukkan nomor tiket dengan format yang benar.'
+                        : 'Status tiket tidak dapat dimuat. Silakan coba kembali.';
+                setResultState('error', message);
+                return;
+            }
+
+            if (
+                typeof payload.ticket_number !== 'string'
+                || typeof payload.status_label !== 'string'
+                || typeof payload.updated_at !== 'string'
+                || Number.isNaN(Date.parse(payload.updated_at))
+            ) {
+                console.error('Respons layanan pelacakan tidak memiliki data status yang valid.');
+                setResultState('error', 'Status tiket tidak dapat dimuat. Silakan coba kembali.');
+                return;
+            }
+
+            const updatedAt = new Intl.DateTimeFormat('id-ID', {
+                dateStyle: 'long',
+                timeStyle: 'short',
+                timeZone: 'Asia/Jayapura',
+            }).format(new Date(payload.updated_at));
+
+            setResultState('success', `Tiket ${payload.ticket_number}: ${payload.status_label}. Pembaruan terakhir ${updatedAt} WIT.`);
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+}
+
+function initializePageScripts() {
+    initializeNavigation();
+    initializeTicketTracking();
+
+    import('./animations.js')
+        .then(({ initializeAnimations }) => initializeAnimations())
+        .catch((error) => {
+            console.error('Modul animasi halaman gagal dimuat.', error);
+        });
+
+    if (document.querySelector('[data-production-map]')) {
+        import('./production-map.js')
+            .then(({ initializeProductionMap }) => initializeProductionMap())
+            .catch((error) => {
+                console.error('Modul peta sebaran gagal dimuat.', error);
+
+                const status = document.querySelector('[data-map-init-status]');
+
+                if (!status) {
+                    return;
+                }
+
+                status.hidden = false;
+                status.dataset.state = 'error';
+                status.setAttribute('role', 'alert');
+                status.setAttribute('aria-live', 'assertive');
+                status.setAttribute('aria-busy', 'false');
+
+                const title = status.querySelector('[data-map-state-title]');
+                const message = status.querySelector('[data-map-state-message]');
+
+                if (title) {
+                    title.textContent = 'Peta tidak dapat dimuat';
+                }
+
+                if (message) {
+                    message.textContent = 'Terjadi kesalahan saat menyiapkan peta. Gunakan daftar distrik untuk melihat data.';
+                }
+            });
+    }
+
+    if (!document.querySelector('[data-production-doughnut]')) {
+        return;
+    }
+
+    import('./data.js')
+        .then(({ initializeDataPage }) => initializeDataPage())
+        .catch((error) => {
+            console.error('Modul data dan kinerja gagal dimuat.', error);
+
+            document.querySelectorAll('[data-chart-status]').forEach((status) => {
+                status.dataset.state = 'error';
+                status.setAttribute('role', 'alert');
+                status.setAttribute('aria-live', 'assertive');
+                status.setAttribute('aria-busy', 'false');
+                status.hidden = false;
+
+                const title = status.querySelector('[data-state-title]');
+                const message = status.querySelector('[data-state-message]');
+
+                if (title) {
+                    title.textContent = 'Grafik tidak dapat dimuat';
+                }
+
+                if (message) {
+                    message.textContent = 'Terjadi kesalahan saat menyiapkan data. Silakan muat ulang halaman.';
+                }
+            });
+        });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializePageScripts, { once: true });
+} else {
+    initializePageScripts();
+}
+
+window.addEventListener('pageshow', resetNavigationState);
