@@ -20,8 +20,8 @@ class DatabaseSeeder extends Seeder
         $this->call(OrganizationSeeder::class);
 
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'admin',
+            'email' => 'admin@demo.com',
         ]);
     }
 }
