@@ -57,7 +57,15 @@ class DocumentResource extends Resource
                         ->collection('document-files')
                         ->downloadable()
                         ->columnSpanFull()
-                        ->live(),
+                        ->live()
+                        ->afterStateUpdated(function (?TemporaryUploadedFile $state, Set $set) {
+                            if ($state) {
+                                // Mengambil nama file tanpa ekstensi (misal: "laporan-2026.pdf" -> "laporan-2026")
+                                $filename = pathinfo($state->getClientOriginalName(), PATHINFO_FILENAME);
+                                
+                                $set('title', $filename);
+                            }
+                        }),
                 TextInput::make('title')
                     ->label('Judul')
                     ->required()
