@@ -25,6 +25,8 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Tables\Columns\SelectColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -43,7 +45,7 @@ class DocumentResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFolder;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Content';
+    protected static string|\UnitEnum|null $navigationGroup = 'Konten';
 
     protected static ?string $recordTitleAttribute = 'title';
 
@@ -55,12 +57,13 @@ class DocumentResource extends Resource
                         ->collection('document-files')
                         ->downloadable()
                         ->columnSpanFull()
-                        ->live()
-                        ->hiddenLabel(),
+                        ->live(),
                 TextInput::make('title')
+                    ->label('Judul')
                     ->required()
                     ->maxLength(255),
                 Select::make('document_category_id')
+                    ->label('Kategori')
                     ->relationship('documentCategory', 'name')
                     ->searchable()
                     ->preload()
@@ -80,6 +83,7 @@ class DocumentResource extends Resource
                     ])
                     ->manageOptionActions(fn (Action $action) => $action->extraModalFooterActions([
                         Action::make('delete')
+                            ->label('Hapus kategori')
                             ->color('danger')
                             ->requiresConfirmation()
                             ->action(function (Select $component): void {
@@ -93,7 +97,7 @@ class DocumentResource extends Resource
                     ]))
                     ->required(),
                 Select::make('year')
-                    ->label('Year')
+                    ->label('Tahun')
                     ->options(function () {
                         $years = range(now()->year + 1, now()->year - 100);
                         $stringYears = array_map('strval', $years); // Ubah integer ke string
@@ -103,7 +107,7 @@ class DocumentResource extends Resource
                     ->searchable()
                     ->required(),
                 DatePicker::make('published_at')
-                    ->label('Publishing date')
+                    ->label('Tanggal publikasi')
                     ->default(now()),
             ]);
     }
@@ -114,33 +118,66 @@ class DocumentResource extends Resource
             ->recordTitleAttribute('title')
             ->columns([
                 TextColumn::make('title')
+                    ->label('Judul')
+                    ->icon(function (Document $record): string {
+                        $extension = strtolower(pathinfo(
+                            $record->getFirstMedia('document-files')?->file_name ?? '',
+                            PATHINFO_EXTENSION,
+                        ));
+
+                        return match ($extension) {
+                            'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'tif', 'tiff' => 'heroicon-o-photo',
+                            'xls', 'xlsx', 'xlsm', 'csv', 'ods' => 'heroicon-o-table-cells',
+                            'ppt', 'pptx', 'odp' => 'heroicon-o-presentation-chart-bar',
+                            'mp3', 'wav', 'aac', 'ogg', 'm4a', 'flac' => 'heroicon-o-musical-note',
+                            'mp4', 'mov', 'avi', 'mkv', 'webm' => 'heroicon-o-video-camera',
+                            'zip', 'rar', '7z', 'tar', 'gz' => 'heroicon-o-archive-box',
+                            default => 'heroicon-o-document-text',
+                        };
+                    })
+                    ->iconColor(function (Document $record): string {
+                        $extension = strtolower(pathinfo(
+                            $record->getFirstMedia('document-files')?->file_name ?? '',
+                            PATHINFO_EXTENSION,
+                        ));
+
+                        return match ($extension) {
+                            'pdf' => 'danger',
+                            'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'tif', 'tiff',
+                            'mp4', 'mov', 'avi', 'mkv', 'webm' => 'info',
+                            'xls', 'xlsx', 'xlsm', 'csv', 'ods' => 'success',
+                            'ppt', 'pptx', 'odp' => 'warning',
+                            'mp3', 'wav', 'aac', 'ogg', 'm4a', 'flac' => 'primary',
+                            default => 'gray',
+                        };
+                    })
                     ->searchable(),
                 TextColumn::make('documentCategory.name')
-                    ->label('Category')
+                    ->label('Kategori')
                     ->searchable(),
                 TextColumn::make('year')
+                    ->label('Tahun')
                     ->searchable(),
+                ToggleColumn::make('published_at')
+                    ->label('Publikasi')
+                    ->getStateUsing(fn (Document $record): bool => (bool) $record->published_at?->isPast())
+                    ->updateStateUsing(function (Document $record, bool $state): void {
+                        $record->update([
+                            'published_at' => $state ? now() : null,
+                        ]);
+
+                        Notification::make()
+                            ->title($state ? 'Dokumen dipublikasikan' : 'Publikasi dokumen dibatalkan')
+                            ->success()
+                            ->send();
+                    })
+                    ->onColor('success')
+                    ->offColor('gray'),
             ])
             ->filters([
                 //
             ])
             ->recordActions([
-                Action::make('toggle_publish')
-                        ->icon(fn (Document $record): string | BackedEnum | Htmlable => $record->published_at?->isPast()
-                            ? (Heroicon::XCircle)
-                            : (Heroicon::RocketLaunch))
-                        ->label(fn (Document $record): string => $record->published_at?->isPast() ? 'Unpublish' : 'Publish')
-                        ->color(fn (Document $record): string => $record->published_at?->isPast() ? 'warning' : 'info')
-                        ->action(function (Document $record): void {
-                            $record->update([
-                                'published_at' => $record->published_at?->isPast() ? null : now(),
-                            ]);
-
-                            Notification::make()
-                                ->title($record->published_at ? 'Post published' : 'Post unpublished')
-                                ->success()
-                                ->send();
-                        }),
                 Action::make('download')
                     ->color('success')
                     ->icon('heroicon-o-arrow-down-tray')
@@ -171,14 +208,12 @@ class DocumentResource extends Resource
                         return $disk->download($path, $media->file_name);
                     }),
                 ActionGroup::make([
-                    EditAction::make()->color('warning'),
-                    DeleteAction::make(),
-                ]),
+                    EditAction::make()->label('Ubah')->color('warning'),
+                    DeleteAction::make()->label('Hapus'),
+                ])->label('Aksi lainnya'),
             ])
             ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                DeleteBulkAction::make()->label('Hapus pilihan'),
             ]);
     }
 

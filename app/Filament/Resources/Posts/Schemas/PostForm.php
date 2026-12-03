@@ -25,12 +25,14 @@ class PostForm
                 Section::make()
                     ->schema([
                         TextInput::make('title')
+                            ->label('Judul')
                             ->required()
                             ->live(onBlur: true)
                             ->maxLength(255)
                             ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
 
                         TextInput::make('slug')
+                            ->label('Slug')
                             ->disabled()
                             ->dehydrated()
                             ->required()
@@ -38,10 +40,12 @@ class PostForm
                             ->unique(Post::class, 'slug', ignoreRecord: true),
 
                         RichEditor::make('content')
+                            ->label('Konten')
                             ->required()
                             ->columnSpan('full'),
 
                         Select::make('post_category_id')
+                            ->label('Kategori')
                             ->relationship('postCategory', 'name')
                             ->searchable()
                             ->preload()
@@ -61,6 +65,7 @@ class PostForm
                             ])
                             ->manageOptionActions(fn (Action $action) => $action->extraModalFooterActions([
                                 Action::make('delete')
+                                    ->label('Hapus kategori')
                                     ->color('danger')
                                     ->requiresConfirmation()
                                     ->action(function (Select $component): void {
@@ -75,11 +80,11 @@ class PostForm
                             ->required(),
 
                         DatePicker::make('published_at')
-                            ->label('Publishing date'),
+                            ->label('Tanggal publikasi'),
                     ])
                     ->columns(2),
 
-                Section::make('Image')
+                Section::make('Gambar')
                     ->schema([
                         SpatieMediaLibraryFileUpload::make('image')
                             ->collection('post-images')
