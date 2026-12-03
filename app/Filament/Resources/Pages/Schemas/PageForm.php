@@ -67,8 +67,7 @@ class PageForm
                                 $component->state(null);
                                 $component->refreshSelectedOptionLabel();
                             }),
-                    ]))
-                    ->required(),
+                    ])),
 
                 DatePicker::make('published_at')
                     ->label('Publishing date'),

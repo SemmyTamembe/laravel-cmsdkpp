@@ -29,6 +29,7 @@ class Post extends Model implements HasMedia
     {
         $this
             ->addMediaCollection('post-images')
+            ->useDisk('public')
             ->acceptsMimeTypes(['image/jpeg'])
             ->singleFile()
             ->registerMediaConversions(function (Media $media): void {

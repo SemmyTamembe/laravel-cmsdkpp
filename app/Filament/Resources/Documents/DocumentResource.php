@@ -22,8 +22,12 @@ use Filament\Tables\Table;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Str;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use LogicException;
 
 
@@ -43,7 +47,9 @@ class DocumentResource extends Resource
             ->components([
                 SpatieMediaLibraryFileUpload::make('file')
                         ->collection('document-files')
+                        ->downloadable()
                         ->columnSpanFull()
+                        ->live()
                         ->hiddenLabel(),
                 TextInput::make('title')
                     ->required()
@@ -125,8 +131,38 @@ class DocumentResource extends Resource
                                 ->success()
                                 ->send();
                         }),
-                EditAction::make(),
-                DeleteAction::make(),
+                Action::make('download')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->action(function (Document $record) {
+                        $media = $record->getFirstMedia('document-files');
+
+                        if ($media === null) {
+                            Notification::make()
+                                ->title('Dokumen belum memiliki file')
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
+                        $disk = Storage::disk($media->disk);
+                        $path = $media->getPathRelativeToRoot();
+
+                        if (! $disk->exists($path)) {
+                            Notification::make()
+                                ->title('File tidak ditemukan di storage')
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
+                        return $disk->download($path, $media->file_name);
+                    }),
+                ActionGroup::make([
+                    EditAction::make()->color('warning'),
+                    DeleteAction::make(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
