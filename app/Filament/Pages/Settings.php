@@ -21,6 +21,10 @@ class Settings extends SettingsPage
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
     protected static ?string $navigationLabel = 'Pengaturan';
+    
+    protected static ?string $title = 'Pengaturan';
+
+    protected static ?int $navigationSort = 1;
 
     protected static string $settings = SettingsGeneralSetting::class;
 
