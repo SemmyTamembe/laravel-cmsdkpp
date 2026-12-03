@@ -1,0 +1,69 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/* @config 'tailwind.config.js'; */
+
+/* Background Sidebar Gelap */
+.fi-sidebar {
+    background-color: #132220 !important;
+    border-right: 1px solid #1f3532 !important;
+}
+
+/* Header Logo di Sidebar */
+.fi-sidebar-header {
+    background-color: #132220 !important;
+    border-bottom: 1px solid #1f3532 !important;
+}
+
+.fi-sidebar-header-logo-ctn .fi-logo {
+    color: #ffffff !important;
+}
+
+/* Label Grup Menu (Contoh: "Content") */
+.fi-sidebar-group-label {
+    color: #9ca3af !important;
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: #ffffff !important;
+}
+
+/* Teks & Ikon Menu Biasa */
+.fi-sidebar-item-label,
+.fi-sidebar-item-icon {
+    color: #d1d5db !important;
+}
+
+/* Hover pada Menu */
+.fi-sidebar-item-btn:hover {
+    background-color: #1c3330 !important;
+}
+
+/* Menu Aktif (Dashboard) */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: #10b981 !important;
+}
+
+
+
+/* Input Pencarian Global di Sidebar */
+.fi-global-search-field .fi-input-wrp {
+    background-color: #1c3330 !important;
+    box-shadow: none !important;
+    border: 1px solid #284642 !important;
+}
+
+.fi-global-search-field input {
+    color: #ffffff !important;
+}
+
+.fi-user-menu-trigger-text {
+    color: #ffffff !important;
+}
+
+.fi-sidebar-footer {
+    border-color: #1c3330;
+}
