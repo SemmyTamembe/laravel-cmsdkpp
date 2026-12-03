@@ -35,6 +35,12 @@ class DocumentResource extends Resource
 {
     protected static ?string $model = Document::class;
 
+    protected static ?string $modelLabel = 'Dokumen';
+
+    protected static ?string $pluralModelLabel = 'Dokumen';
+
+    protected static ?int $navigationSort = 3;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFolder;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Content';
@@ -86,11 +92,19 @@ class DocumentResource extends Resource
                             }),
                     ]))
                     ->required(),
-                TextInput::make('year')
-                    ->required()
-                    ->maxLength(4),
+                Select::make('year')
+                    ->label('Year')
+                    ->options(function () {
+                        $years = range(now()->year + 1, now()->year - 100);
+                        $stringYears = array_map('strval', $years); // Ubah integer ke string
+                        return array_combine($stringYears, $stringYears);
+                    })
+                    ->default(now()->year)
+                    ->searchable()
+                    ->required(),
                 DatePicker::make('published_at')
-                    ->label('Publishing date'),
+                    ->label('Publishing date')
+                    ->default(now()),
             ]);
     }
 
@@ -106,10 +120,6 @@ class DocumentResource extends Resource
                     ->searchable(),
                 TextColumn::make('year')
                     ->searchable(),
-                TextColumn::make('published_at')
-                    ->label('Publishing date')
-                    ->date()
-                    ->sortable(),
             ])
             ->filters([
                 //
@@ -132,6 +142,7 @@ class DocumentResource extends Resource
                                 ->send();
                         }),
                 Action::make('download')
+                    ->color('success')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->action(function (Document $record) {
                         $media = $record->getFirstMedia('document-files');
