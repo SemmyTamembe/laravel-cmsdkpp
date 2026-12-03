@@ -21,12 +21,14 @@ class PageForm
         return $schema
             ->components([
                 TextInput::make('title')
+                    ->label('Judul')
                     ->required()
                     ->live(onBlur: true)
                     ->maxLength(30)
                     ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
 
                 TextInput::make('slug')
+                    ->label('Slug')
                     ->disabled()
                     ->dehydrated()
                     ->required()
@@ -34,10 +36,12 @@ class PageForm
                     ->unique(Page::class, 'slug', ignoreRecord: true),
 
                 RichEditor::make('content')
+                    ->label('Konten')
                     ->required()
                     ->columnSpan('full'),
 
                 Select::make('page_category_id')
+                    ->label('Kategori halaman')
                     ->relationship('pageCategory', 'name')
                     ->searchable()
                     ->preload()
@@ -57,6 +61,7 @@ class PageForm
                     ])
                     ->manageOptionActions(fn (Action $action) => $action->extraModalFooterActions([
                         Action::make('delete')
+                            ->label('Hapus kategori')
                             ->color('danger')
                             ->requiresConfirmation()
                             ->action(function (Select $component): void {
@@ -70,7 +75,7 @@ class PageForm
                     ])),
 
                 DatePicker::make('published_at')
-                    ->label('Publishing date'),
+                    ->label('Tanggal publikasi'),
             ]);
     }
 }

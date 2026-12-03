@@ -20,26 +20,28 @@ class PagesTable
         return $table
             ->columns([
                 TextColumn::make('title')
+                    ->label('Judul')
                     ->searchable()
                     ->sortable()
                     ->weight(FontWeight::Medium),
 
                 TextColumn::make('pageCategory.name')
-                    ->label('Category')
+                    ->label('Kategori')
                     ->searchable()
                     ->sortable(),
 
                 TextColumn::make('status')
+                    ->label('Status')
                     ->badge()
-                    ->getStateUsing(fn (Page $record): string => $record->published_at?->isPast() ? 'Published' : 'Draft')
+                    ->getStateUsing(fn (Page $record): string => $record->published_at?->isPast() ? 'Publish' : 'Draf')
                     ->colors([
-                        'success' => 'Published',
-                        'warning' => 'Draft',
+                        'success' => 'Publish',
+                        'warning' => 'Draf',
                     ]),
             ])
             ->filters([
                 SelectFilter::make('page_category_id')
-                    ->label('Category')
+                    ->label('Kategori')
                     ->options(
                         PageCategory::query()
                             ->pluck('name', 'id')
@@ -47,10 +49,10 @@ class PagesTable
                     )
                     ->searchable(),
                 SelectFilter::make('status')
-                    ->label('Status')
+                    ->label('Status publikasi')
                     ->options([
-                        'published' => 'Published',
-                        'draft' => 'Draft',
+                        'published' => 'Publish',
+                        'draft' => 'Draf',
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return match ($data['value'] ?? null) {
@@ -61,12 +63,12 @@ class PagesTable
                     }),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->label('Ubah'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                    DeleteBulkAction::make()->label('Hapus pilihan'),
+                ])->label('Aksi massal'),
             ]);
     }
 }
