@@ -17,6 +17,16 @@
     border-bottom: 1px solid #1f3532 !important;
 }
 
+.fi-simple-header .fi-logo {
+    font-size: var(--text-3xl);
+    font-weight: var(--font-weight-extrabold);
+}
+
+.fi-simple-header-heading {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-semibold);
+}
+
 .fi-sidebar-header-logo-ctn .fi-logo {
     color: #ffffff !important;
 }
