@@ -23,5 +23,24 @@ class DatabaseSeeder extends Seeder
             'name' => 'admin',
             'email' => 'admin@demo.com',
         ]);
+
+        \App\Models\DocumentCategory::create(
+            [
+                'name' => 'SOP & Panduan',
+                'slug' => 'sop-dan-panduan',
+            ],
+            [
+                'name' => 'Perencanaan & Kinerja',
+                'slug' => 'perencanaan-dan-kinerja',
+            ],
+            [
+                'name' => 'Laporan',
+                'slug' => 'laporan',
+            ],
+            [
+                'name' => 'Regulasi',
+                'slug' => 'regulasi',
+            ]
+        );
     }
 }

@@ -28,6 +28,7 @@ class Document extends Model implements HasMedia
     {
         $this
             ->addMediaCollection('document-files')
+            ->useDisk('public')
             ->singleFile();
     }
 }
