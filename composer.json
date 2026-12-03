@@ -12,6 +12,7 @@
         "filament/spatie-laravel-settings-plugin": "^5.12",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
+        "minabeter/analyze-website": "^1.0",
         "vitisstudio/filament-hover-sidebar": "*"
     },
     "require-dev": {

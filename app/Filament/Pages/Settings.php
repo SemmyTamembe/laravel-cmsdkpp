@@ -24,6 +24,8 @@ class Settings extends SettingsPage
     
     protected static ?string $title = 'Pengaturan';
 
+    protected static ?int $navigationSort = 1;
+
     protected static string $settings = SettingsGeneralSetting::class;
 
     public function form(Schema $schema): Schema

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "38647635c0e17305660fb4d9725059dd",
+    "content-hash": "9d24e6140a8982ee8b060f8edd6a4b63",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -3836,6 +3836,70 @@
                 }
             ],
             "time": "2026-04-11T18:38:28+00:00"
+        },
+        {
+            "name": "minabeter/analyze-website",
+            "version": "v1.0.4",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mina-8/filament-analyze-website.git",
+                "reference": "4c121a43cad4be71834355f98966934612ea0893"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/mina-8/filament-analyze-website/zipball/4c121a43cad4be71834355f98966934612ea0893",
+                "reference": "4c121a43cad4be71834355f98966934612ea0893",
+                "shasum": ""
+            },
+            "require": {
+                "filament/support": "^4.0 || ^5.0",
+                "illuminate/database": "^11.0 || ^12.0 || ^13.0",
+                "illuminate/routing": "^11.0 || ^12.0 || ^13.0",
+                "illuminate/support": "^11.0 || ^12.0 || ^13.0",
+                "php": ">=8.2"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Mina\\AnalyzeWebsite\\AnalyzeWebsiteServiceProvider"
+                    ]
+                },
+                "filament": {
+                    "plugins": [
+                        "Mina\\AnalyzeWebsite\\AnalyzeWebsitePlugin"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Mina\\AnalyzeWebsite\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Mina Girgis",
+                    "email": "minagiergies@gmail.com"
+                }
+            ],
+            "description": "Website analytics package for Laravel and Filament",
+            "keywords": [
+                "analytics",
+                "dashboard",
+                "filament",
+                "laravel",
+                "plugin",
+                "website analytics"
+            ],
+            "support": {
+                "issues": "https://github.com/mina-8/filament-analyze-website/issues",
+                "source": "https://github.com/mina-8/filament-analyze-website/tree/v1.0.4"
+            },
+            "time": "2026-06-29T10:18:14+00:00"
         },
         {
             "name": "monolog/monolog",
