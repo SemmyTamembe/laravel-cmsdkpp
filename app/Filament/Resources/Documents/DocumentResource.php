@@ -57,7 +57,15 @@ class DocumentResource extends Resource
                         ->collection('document-files')
                         ->downloadable()
                         ->columnSpanFull()
-                        ->live(),
+                        ->live()
+                        ->afterStateUpdated(function ($state, Set $set) {
+                            if ($state instanceof TemporaryUploadedFile) {
+                                // Mengambil nama file tanpa ekstensi (misal: "laporan-2026.pdf" -> "laporan-2026")
+                                $filename = pathinfo($state->getClientOriginalName(), PATHINFO_FILENAME);
+
+                                $set('title', $filename);
+                            }
+                        }),
                 TextInput::make('title')
                     ->label('Judul')
                     ->required()
@@ -126,13 +134,13 @@ class DocumentResource extends Resource
                         ));
 
                         return match ($extension) {
-                            'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'tif', 'tiff' => 'heroicon-o-photo',
-                            'xls', 'xlsx', 'xlsm', 'csv', 'ods' => 'heroicon-o-table-cells',
-                            'ppt', 'pptx', 'odp' => 'heroicon-o-presentation-chart-bar',
-                            'mp3', 'wav', 'aac', 'ogg', 'm4a', 'flac' => 'heroicon-o-musical-note',
-                            'mp4', 'mov', 'avi', 'mkv', 'webm' => 'heroicon-o-video-camera',
-                            'zip', 'rar', '7z', 'tar', 'gz' => 'heroicon-o-archive-box',
-                            default => 'heroicon-o-document-text',
+                            'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'tif', 'tiff' => 'heroicon-m-photo',
+                            'xls', 'xlsx', 'xlsm', 'csv', 'ods' => 'heroicon-m-table-cells',
+                            'ppt', 'pptx', 'odp' => 'heroicon-m-presentation-chart-bar',
+                            'mp3', 'wav', 'aac', 'ogg', 'm4a', 'flac' => 'heroicon-m-musical-note',
+                            'mp4', 'mov', 'avi', 'mkv', 'webm' => 'heroicon-m-video-camera',
+                            'zip', 'rar', '7z', 'tar', 'gz' => 'heroicon-m-archive-box',
+                            default => 'heroicon-m-document-text',
                         };
                     })
                     ->iconColor(function (Document $record): string {
