@@ -20,34 +20,49 @@
             </a>
         </div>
 
-        <div class="mt-8 overflow-x-auto border border-forest-emerald/10 bg-white">
-            <table class="w-full min-w-[48rem] border-collapse text-left text-sm">
-                <thead class="bg-forest-emerald text-white">
-                    <tr>
-                        <th scope="col" class="px-4 py-3 font-bold">Dokumen</th>
-                        <th scope="col" class="px-4 py-3 font-bold">Kategori</th>
-                        <th scope="col" class="px-4 py-3 font-bold">Tahun</th>
-                        <th scope="col" class="px-4 py-3 font-bold">Akses</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-forest-emerald/10 text-charcoal/75">
-                    @foreach ($documents as $document)
+        @if ($documents->isNotEmpty())
+            <div class="mt-8 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                <table class="w-full min-w-[44rem] border-collapse text-left text-sm">
+                    <caption class="sr-only">Dokumen yang diterbitkan DKPP Kota Jayapura</caption>
+                    <thead class="bg-slate-100 text-charcoal">
                         <tr>
-                            <th scope="row" class="px-4 py-4 font-semibold text-charcoal">{{ $document['title'] }}</th>
-                            <td class="px-4 py-4">{{ $document['category'] }}</td>
-                            <td class="px-4 py-4 tabular-nums">{{ $document['year'] }}</td>
-                            <td class="px-4 py-4">
-                                <a href="{{ $eppidUrl }}" target="_blank" rel="noopener noreferrer" class="font-bold text-forest-emerald underline decoration-ochre underline-offset-4">
-                                    Telusuri di E-PPID
-                                    <span class="sr-only">(membuka tab baru)</span>
-                                </a>
-                            </td>
+                            <th scope="col" class="px-4 py-3 font-semibold">Dokumen</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Kategori</th>
+                            <th scope="col" class="px-4 py-3 text-right font-semibold">Tahun</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Unduh</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        <p class="mt-3 text-xs leading-5 text-charcoal/55">Salinan dokumen resmi diakses melalui portal E-PPID Kota Jayapura.</p>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-muted">
+                        @foreach ($documents as $document)
+                            @php
+                                $file = $document->getFirstMedia('document-files');
+                            @endphp
+                            <tr>
+                                <th scope="row" class="px-4 py-4 font-semibold text-charcoal">{{ $document->title }}</th>
+                                <td class="px-4 py-4">{{ $document->documentCategory?->name ?? 'Tanpa kategori' }}</td>
+                                <td class="px-4 py-4 text-right tabular-nums">{{ $document->year }}</td>
+                                <td class="px-4 py-4">
+                                    @if ($file)
+                                        <a href="{{ $file->getUrl() }}" download="{{ $file->file_name }}" class="inline-flex min-h-11 items-center gap-1 rounded-md font-semibold text-forest-emerald underline decoration-harvest underline-offset-4 hover:text-forest-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-harvest">
+                                            Unduh {{ strtoupper(pathinfo($file->file_name, PATHINFO_EXTENSION)) }}
+                                            <span class="text-muted">({{ $file->human_readable_size }})</span>
+                                            <span class="sr-only">: {{ $document->title }}</span>
+                                        </a>
+                                    @else
+                                        <span>File belum diunggah</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <div class="mt-8 rounded-lg border border-dashed border-slate-300 bg-white p-6">
+                <p class="font-semibold text-charcoal">Belum ada dokumen yang diterbitkan.</p>
+                <p class="mt-1 text-sm text-muted">Dokumen yang diterbitkan admin melalui CMS akan tampil di sini. Dokumen resmi lain dapat ditelusuri di E-PPID Kota Jayapura.</p>
+            </div>
+        @endif
 
         <section aria-labelledby="budget-title" class="mt-14 border-t border-forest-emerald/10 pt-10">
             <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">

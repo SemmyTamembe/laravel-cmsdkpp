@@ -3,22 +3,85 @@
 use App\Models\LayananPublikTicket;
 use App\Models\OrganizationPosition;
 use App\Models\OrganizationUnit;
+use App\Models\Post;
+use App\Models\PostCategory;
 use Database\Seeders\OrganizationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+function createPost(array $attributes = []): Post
+{
+    $category = PostCategory::query()->firstOrCreate(
+        ['slug' => 'berita-dinas'],
+        ['name' => 'Berita Dinas'],
+    );
+
+    return Post::query()->forceCreate([
+        'post_category_id' => $category->id,
+        'title' => 'Judul berita uji',
+        'slug' => 'judul-berita-uji',
+        'content' => '<p>Isi berita uji.</p>',
+        'published_at' => today(),
+        ...$attributes,
+    ]);
+}
+
 test('homepage renders the complete portal sections', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('Menjaga pangan, menumbuhkan masa depan.')
+        ->assertSee('Abisai Rollo')
         ->assertSee('Capaian utama DKPP')
         ->assertSee('372,6 ton')
         ->assertSee('112.084 kuintal')
-        ->assertSee('Warta terbaru')
+        ->assertSee('Di bawah target')
         ->assertSee('Gerakan Pasar Murah untuk Pengendalian Inflasi')
-        ->assertSee(route('layanan.pengajuan'), false)
+        ->assertSee(route('profil.sejarah'), false)
         ->assertDontSee('chart.umd.min.js', false);
+});
+
+test('homepage shows an empty state when no news is published', function () {
+    createPost(['slug' => 'belum-terbit', 'title' => 'Berita masa depan', 'published_at' => today()->addDay()]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Belum ada berita yang diterbitkan.')
+        ->assertDontSee('Berita masa depan');
+});
+
+test('homepage lists the three latest published news, newest first', function () {
+    createPost(['slug' => 'berita-1', 'title' => 'Berita tertua', 'published_at' => today()->subDays(3)]);
+    createPost(['slug' => 'berita-2', 'title' => 'Berita kedua', 'published_at' => today()->subDays(2)]);
+    createPost(['slug' => 'berita-3', 'title' => 'Berita ketiga', 'published_at' => today()->subDay()]);
+    createPost(['slug' => 'berita-4', 'title' => 'Berita paling baru', 'published_at' => today()]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeInOrder(['Warta terbaru', 'Berita paling baru', 'Berita ketiga', 'Berita kedua'])
+        ->assertSee(route('post.show', ['slug' => 'berita-4']), false)
+        ->assertDontSee('Berita tertua')
+        ->assertDontSee('Belum ada berita yang diterbitkan.');
+});
+
+test('published news has a public detail page and drafts stay hidden', function () {
+    createPost(['slug' => 'berita-terbit', 'title' => 'Berita yang terbit', 'content' => '<p>Isi lengkap.</p><script>alert(1)</script>']);
+    createPost(['slug' => 'berita-draf', 'title' => 'Berita draf', 'published_at' => null]);
+
+    $this->get(route('post.show', ['slug' => 'berita-terbit']))
+        ->assertOk()
+        ->assertSee('Berita yang terbit')
+        ->assertSee('Isi lengkap.')
+        ->assertDontSee('<script>alert(1)</script>', false);
+
+    $this->get(route('post.show', ['slug' => 'berita-draf']))->assertNotFound();
+    $this->get(route('post.show', ['slug' => 'tidak-ada']))->assertNotFound();
+
+    // Alamat lama berita CMS dialihkan permanen; draf tidak dialihkan.
+    $this->get(route('publikasi.berita.show', ['slug' => 'berita-terbit']))
+        ->assertRedirect(route('post.show', ['slug' => 'berita-terbit']))
+        ->assertStatus(301);
+    $this->get(route('publikasi.berita.show', ['slug' => 'berita-draf']))->assertNotFound();
 });
 
 test('multi-page navigation routes render their own views and breadcrumbs', function () {
