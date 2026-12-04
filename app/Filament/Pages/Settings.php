@@ -6,6 +6,7 @@ use App\Settings\GeneralSetting as SettingsGeneralSetting;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\SettingsPage;
@@ -18,6 +19,12 @@ use Filament\Support\Icons\Heroicon;
 class Settings extends SettingsPage
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static ?string $navigationLabel = 'Pengaturan';
+    
+    protected static ?string $title = 'Pengaturan';
+
+    protected static ?int $navigationSort = 1;
 
     protected static string $settings = SettingsGeneralSetting::class;
 
@@ -35,11 +42,13 @@ class Settings extends SettingsPage
                             ->imageEditor()
                             ->required(),
                         Textarea::make('address')
+                            ->label('Alamat')
                             ->required(),
                         Group::make()
                             ->columns(2)
                             ->schema([
                                 TextInput::make('phone')
+                                    ->label('Telp')
                                     ->prefix('+62')
                                     ->tel()
                                     ->required(),
@@ -47,16 +56,19 @@ class Settings extends SettingsPage
                                     ->required()
                                     ->email(),
                             ]),
-                        Fieldset::make('Operating Hours')
+                        Fieldset::make('Waktu Operasional')
                             ->columns(2)
                             ->schema([
                                 TextInput::make('day_of_week')
+                                    ->label('Hari Kerja')
                                     ->columnSpanFull()
                                     ->required(),
                                 TextInput::make('open_at')
+                                    ->label('Buka')
                                     ->type('time')
                                     ->required(),
                                 TextInput::make('close_at')
+                                    ->label('Tutup')
                                     ->type('time')
                                     ->required(),
                         ]),
@@ -65,8 +77,13 @@ class Settings extends SettingsPage
                 ->schema([
                     Repeater::make('links')
                         ->schema([
-                            TextInput::make('label')->required(),
+                            TextInput::make('label')
+                                ->placeholder('Label')
+                                ->hiddenLabel()
+                                ->required(),
                             TextInput::make('url')
+                                ->placeholder('Link')
+                                ->hiddenLabel()
                                 ->url()
                                 ->required(),
                         ])

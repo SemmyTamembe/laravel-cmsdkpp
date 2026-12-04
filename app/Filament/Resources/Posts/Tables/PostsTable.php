@@ -3,13 +3,16 @@
 namespace App\Filament\Resources\Posts\Tables;
 
 use App\Models\Post;
+use App\Models\PostCategory;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class PostsTable
 {
@@ -18,49 +21,62 @@ class PostsTable
         return $table
             ->columns([
                 SpatieMediaLibraryImageColumn::make('image')
+                    ->label('Gambar')
                     ->collection('post-images')
                     ->conversion('thumb')
-                    ->alt(fn (Post $record): string => "View {$record->title}"),
+                    ->alt(fn (Post $record): string => "Lihat {$record->title}"),
 
                 TextColumn::make('title')
+                    ->label('Judul')
                     ->searchable()
                     ->sortable()
                     ->weight(FontWeight::Medium),
 
-                TextColumn::make('slug')
-                    ->searchable()
-                    ->sortable()
-                    ->copyable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-
                 TextColumn::make('postCategory.name')
-                    ->label('Category')
+                    ->label('Kategori')
                     ->searchable()
                     ->sortable(),
 
                 TextColumn::make('status')
+                    ->label('Status')
                     ->badge()
-                    ->getStateUsing(fn (Post $record): string => $record->published_at?->isPast() ? 'Published' : 'Draft')
+                    ->getStateUsing(fn (Post $record): string => $record->published_at?->isPast() ? 'Publish' : 'Draf')
                     ->colors([
-                        'success' => 'Published',
+                        'success' => 'Publish',
+                        'warning' => 'Draf',
                     ]),
-
-                TextColumn::make('published_at')
-                    ->label('Publishing date')
-                    ->date()
-                    ->sortable(),
             ])
             ->filters([
-                //
+                SelectFilter::make('post_category_id')
+                    ->label('Kategori')
+                    ->options(
+                        PostCategory::query()
+                            ->pluck('name', 'id')
+                            ->all()
+                    )
+                    ->searchable(),
+                SelectFilter::make('status')
+                    ->label('Status publikasi')
+                    ->options([
+                        'published' => 'Publish',
+                        'draft' => 'Draf',
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return match ($data['value'] ?? null) {
+                            'published' => $query->whereNotNull('published_at'),
+                            'draft' => $query->whereNull('published_at'),
+                            default => $query,
+                        };
+                    }),
             ])
             ->defaultSort('published_at', 'desc')
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->label('Ubah'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                    DeleteBulkAction::make()->label('Hapus pilihan'),
+                ])->label('Aksi massal'),
             ]);
     }
 }
