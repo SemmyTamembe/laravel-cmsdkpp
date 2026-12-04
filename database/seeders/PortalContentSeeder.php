@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Http\Controllers\PortalPageController;
 use App\Models\Document;
 use App\Models\DocumentCategory;
 use App\Models\Page;
@@ -75,6 +76,19 @@ class PortalContentSeeder extends Seeder
                 ],
             ];
 
+            // Maklumat Pelayanan tampil di /layanan-publik/maklumat-pelayanan, bukan di menu Profil.
+            Page::query()->updateOrCreate(
+                ['slug' => 'maklumat-pelayanan'],
+                [
+                    'title' => 'Maklumat Pelayanan',
+                    'content' => PortalPageController::SERVICE_CHARTER_CONTENT,
+                    'page_category_id' => null,
+                    'published_at' => now()->toDateString(),
+                    'seo_title' => 'Maklumat Pelayanan DKPP Kota Jayapura',
+                    'seo_description' => 'Maklumat Pelayanan Dinas Ketahanan Pangan dan Pertanian Kota Jayapura.',
+                ],
+            );
+
             foreach ($pages as $page) {
                 Page::query()->updateOrCreate(
                     ['slug' => $page['slug']],
@@ -105,18 +119,21 @@ class PortalContentSeeder extends Seeder
                     'year' => '2025',
                     'category' => 'perencanaan-dan-kinerja',
                     'slug' => 'renstra-dkpp-kota-jayapura',
+                    'description' => 'Rencana strategis yang memuat tujuan, sasaran, program, dan indikator kinerja DKPP Kota Jayapura.',
                 ],
                 [
                     'title' => 'LPPD Tahun 2025',
                     'year' => '2025',
                     'category' => 'laporan',
                     'slug' => 'lppd-tahun-2025',
+                    'description' => 'Laporan penyelenggaraan pemerintahan daerah urusan pangan dan pertanian Tahun 2025.',
                 ],
                 [
                     'title' => 'LAKIP DKPP Kota Jayapura Tahun 2025',
                     'year' => '2025',
                     'category' => 'laporan',
                     'slug' => 'lakip-dkpp-kota-jayapura-2025',
+                    'description' => 'Laporan akuntabilitas kinerja instansi pemerintah DKPP Kota Jayapura Tahun 2025.',
                 ],
             ];
 
@@ -125,6 +142,7 @@ class PortalContentSeeder extends Seeder
                     ['title' => $data['title']],
                     [
                         'year' => $data['year'],
+                        'description' => $data['description'],
                         'document_category_id' => $documentCategoryIds[$data['category']],
                         'published_at' => now()->toDateString(),
                     ],

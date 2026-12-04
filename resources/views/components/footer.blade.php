@@ -35,7 +35,9 @@
             <ul class="mt-4 space-y-3 text-sm">
                 <li><a class="footer-link" href="{{ route('layanan.pengajuan') }}">Pengajuan layanan daring</a></li>
                 <li><a class="footer-link" href="{{ route('layanan.standar') }}">Standar pelayanan</a></li>
+                <li><a class="footer-link" href="{{ route('layanan.maklumat') }}">Maklumat pelayanan</a></li>
                 <li><a class="footer-link" href="{{ route('publikasi.dokumen') }}">Dokumen PPID</a></li>
+                <li><a class="footer-link" href="{{ route('galeri') }}">Galeri kegiatan</a></li>
                 <!--
                 <li>
                     <a class="footer-link" href="https://e-ppid.jayapurakota.go.id/" target="_blank" rel="noopener noreferrer">

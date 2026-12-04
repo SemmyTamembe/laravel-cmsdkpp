@@ -2,12 +2,14 @@
 
 use App\Models\Document;
 use App\Models\DocumentCategory;
+use App\Models\Gallery;
 use App\Models\Page;
 use App\Models\PageCategory;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Settings\GeneralSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -213,4 +215,90 @@ test('footer and contact page show the contact details from admin settings', fun
         ->assertSee('mailto:kontak@contoh.test', false)
         ->assertSee('Senin - Jumat, 08.00–16.00 WIT')
         ->assertSee('Situs Pemkot');
+});
+
+test('the gallery page lists published albums with their photos', function () {
+    Storage::fake('public');
+
+    $published = Gallery::query()->create([
+        'title' => 'Panen raya Koya',
+        'description' => 'Dokumentasi panen padi.',
+        'published_at' => today(),
+    ]);
+    $published->addMedia(UploadedFile::fake()->image('panen.jpg', 800, 600))->toMediaCollection('gallery-images');
+
+    Gallery::query()->create(['title' => 'Album draf', 'published_at' => null]);
+    Gallery::query()->create(['title' => 'Album terjadwal', 'published_at' => today()->addDay()]);
+
+    $this->get(route('galeri'))
+        ->assertOk()
+        ->assertSee('Panen raya Koya')
+        ->assertSee('Dokumentasi panen padi.')
+        ->assertSee('1 foto')
+        ->assertSee('data-gallery-item', false)
+        ->assertDontSee('data-gallery-dot', false)
+        ->assertDontSee('Album draf')
+        ->assertDontSee('Album terjadwal');
+
+    $this->get(route('home'))->assertSee(route('galeri'), false);
+});
+
+test('an album with several photos becomes one card with a slide and an indicator per photo', function () {
+    Storage::fake('public');
+
+    $album = Gallery::query()->create(['title' => 'Tanam jagung Skouw', 'description' => 'Tiga foto kegiatan.', 'published_at' => today()]);
+    foreach (range(1, 3) as $number) {
+        $album->addMedia(UploadedFile::fake()->image("jagung-{$number}.jpg"))->toMediaCollection('gallery-images');
+    }
+
+    $html = $this->get(route('galeri'))
+        ->assertOk()
+        ->assertSee('3 foto')
+        ->assertSee('Tanam jagung Skouw, foto 1 dari 3')
+        ->assertSee('Tanam jagung Skouw, foto 3 dari 3')
+        ->assertSee('Tampilkan foto 3 dari 3')
+        ->assertSee('data-description="Tiga foto kegiatan."', false)
+        ->assertSee('data-gallery-dialog', false)
+        ->getContent();
+
+    expect(substr_count($html, 'data-gallery-slideshow'))->toBe(1)
+        ->and(preg_match_all('/data-gallery-slide\s/', $html))->toBe(3)
+        ->and(substr_count($html, 'data-gallery-dot='))->toBe(3)
+        ->and(substr_count($html, 'data-active'))->toBe(1);
+});
+
+test('the gallery page shows an empty state without published albums', function () {
+    $this->get(route('galeri'))
+        ->assertOk()
+        ->assertSee('Belum ada album foto yang diterbitkan.');
+});
+
+test('the homepage shows the three latest published albums as slideshow cards', function () {
+    Storage::fake('public');
+
+    foreach (['Album pertama', 'Album kedua', 'Album ketiga', 'Album terbaru'] as $offset => $title) {
+        $album = Gallery::query()->create(['title' => $title, 'published_at' => today()->subDays(3 - $offset)]);
+        foreach (range(1, 2) as $number) {
+            $album->addMedia(UploadedFile::fake()->image("foto-{$number}.jpg"))->toMediaCollection('gallery-images');
+        }
+    }
+    Gallery::query()->create(['title' => 'Album draf beranda', 'published_at' => null])
+        ->addMedia(UploadedFile::fake()->image('draf.jpg'))->toMediaCollection('gallery-images');
+
+    $response = $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Lihat semua galeri')
+        ->assertSeeInOrder(['Album terbaru', 'Album ketiga', 'Album kedua'])
+        ->assertDontSee('Album pertama')
+        ->assertDontSee('Album draf beranda');
+
+    $html = $response->getContent();
+    expect(substr_count($html, 'data-gallery-slideshow'))->toBe(3)
+        ->and(preg_match_all('/data-gallery-slide\s/', $html))->toBe(6);
+});
+
+test('the homepage shows an empty gallery state and the old gallery address redirects', function () {
+    $this->get(route('home'))->assertSee('Belum ada foto kegiatan yang diterbitkan.');
+
+    $this->get('/publikasi-ppid/galeri')->assertRedirect('/galeri')->assertStatus(301);
 });

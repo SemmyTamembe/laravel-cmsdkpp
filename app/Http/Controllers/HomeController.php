@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Document;
+use App\Models\Gallery;
 use App\Models\Post;
 use Illuminate\Contracts\View\View;
 
@@ -35,11 +36,21 @@ class HomeController extends Controller
             ->limit(4)
             ->get();
 
+        // Tiga album terbit terbaru; tiap album tampil sebagai satu kartu dengan foto berganti.
+        $galleries = Gallery::query()
+            ->published()
+            ->with('media')
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get();
+
         $performance = collect(config('portal.lppd_2025.performance', []))->keyBy('indicator');
 
         return view('pages.home', [
             'posts' => $posts,
             'documents' => $documents,
+            'galleries' => $galleries,
             'productionIndicators' => collect(self::PRODUCTION_INDICATORS)
                 ->map(fn (string $indicator) => $performance->get($indicator))
                 ->filter()

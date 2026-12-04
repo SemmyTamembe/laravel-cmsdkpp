@@ -35,6 +35,35 @@ $belowTarget = fn (string $achievement) => is_numeric($value = str_replace(',', 
     </div>
     </section>
 
+    <section aria-labelledby="layanan-beranda-title" class="border-t border-slate-200 bg-white py-12 sm:py-14">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div class="max-w-2xl">
+                    <h2 id="layanan-beranda-title" data-animate="word-reveal" class="text-2xl font-bold text-charcoal sm:text-3xl">Layanan publik</h2>
+                    <p class="mt-2 text-muted">Standar, janji pelayanan, dan permohonan layanan DKPP Kota Jayapura.</p>
+                </div>
+                <a href="{{ route('layanan.index') }}" class="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-forest-emerald underline decoration-harvest underline-offset-4 hover:text-forest-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-harvest">
+                    Semua layanan publik
+                </a>
+            </div>
+
+            <ul data-animate="card-group" class="mt-6 grid gap-4 md:grid-cols-3">
+                @foreach ([
+                    ['route' => 'layanan.maklumat', 'title' => 'Maklumat pelayanan', 'text' => 'Janji dan kesanggupan DKPP menyelenggarakan pelayanan sesuai standar.'],
+                    ['route' => 'layanan.standar', 'title' => 'Standar pelayanan', 'text' => 'Persyaratan, prosedur, waktu, biaya, dan produk layanan.'],
+                    ['route' => 'layanan.pengajuan', 'title' => 'Pengajuan layanan daring', 'text' => 'Ajukan permohonan dan pantau statusnya dengan nomor tiket.'],
+                ] as $service)
+                <li data-animate="card" class="relative flex flex-col rounded-lg border border-slate-200 bg-sand p-5 hover:border-forest-emerald/40">
+                    <h3 class="text-lg font-bold text-charcoal">
+                        <a href="{{ route($service['route']) }}" class="after:absolute after:inset-0 hover:text-forest-emerald focus:outline-none focus-visible:underline focus-visible:decoration-harvest">{{ $service['title'] }}</a>
+                    </h3>
+                    <p class="mt-1 text-sm leading-6 text-muted">{{ $service['text'] }}</p>
+                </li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
+
     <section aria-labelledby="ringkasan-title" class="border-y border-slate-200 bg-white py-12 sm:py-14">
         <div class="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
             <div class="min-w-0 lg:col-span-4">
@@ -136,7 +165,7 @@ $belowTarget = fn (string $achievement) => is_numeric($value = str_replace(',', 
             <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                 <h2 id="dokumen-terbaru-title" data-animate="word-reveal" class="text-2xl font-bold text-charcoal sm:text-3xl">Dokumen terbaru</h2>
                 <a href="{{ route('publikasi.dokumen') }}" class="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-forest-emerald underline decoration-harvest underline-offset-4 hover:text-forest-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-harvest">
-                    Semua dokumen PPID
+                    Lihat semua dokumen
                 </a>
             </div>
 
@@ -167,6 +196,36 @@ $belowTarget = fn (string $achievement) => is_numeric($value = str_replace(',', 
             <div class="mt-6 rounded-lg border border-dashed border-slate-300 bg-sand p-6">
                 <p class="font-semibold text-charcoal">Belum ada dokumen yang diterbitkan.</p>
                 <p class="mt-1 text-sm text-muted">Dokumen yang diterbitkan admin melalui CMS akan tampil di sini.</p>
+            </div>
+            @endif
+        </div>
+    </section>
+
+    <section aria-labelledby="galeri-terbaru-title" class="border-t border-slate-200 bg-sand py-12 sm:py-14">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div class="max-w-2xl">
+                    <h2 id="galeri-terbaru-title" data-animate="word-reveal" class="text-2xl font-bold text-charcoal sm:text-3xl">Galeri kegiatan</h2>
+                    <p class="mt-2 text-muted">Dokumentasi foto kegiatan terbaru DKPP Kota Jayapura.</p>
+                </div>
+                @if ($galleries->isNotEmpty())
+                <a href="{{ route('galeri') }}" class="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-forest-emerald underline decoration-harvest underline-offset-4 hover:text-forest-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-harvest">
+                    Lihat semua galeri
+                </a>
+                @endif
+            </div>
+
+            @if ($galleries->isNotEmpty())
+            <div data-animate="card-group" class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($galleries as $gallery)
+                <x-gallery-album-card :gallery="$gallery" heading-level="h3" />
+                @endforeach
+            </div>
+            <x-gallery-lightbox />
+            @else
+            <div class="mt-6 rounded-lg border border-dashed border-slate-300 bg-white p-6">
+                <p class="font-semibold text-charcoal">Belum ada foto kegiatan yang diterbitkan.</p>
+                <p class="mt-1 text-sm text-muted">Album yang diterbitkan admin melalui menu Galeri akan tampil di sini.</p>
             </div>
             @endif
         </div>

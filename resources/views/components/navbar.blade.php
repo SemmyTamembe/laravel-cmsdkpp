@@ -10,7 +10,10 @@
     // grup lain berisi halaman CMS (title, link), baik per kategori halaman maupun tanpa kategori.
     $navbarGroups = $navbar ?? [];
     $newsCategoryLinks = collect($navbarGroups['Berita'] ?? [])->filter(fn ($item) => isset($item['name'], $item['link']))->values();
-    $builtInPageLinks = collect(\App\Http\Controllers\PortalPageController::BUILT_IN_PROFILE_SLUGS)->map(fn ($slug) => '/page/'.$slug);
+    $builtInPageLinks = collect([
+        ...\App\Http\Controllers\PortalPageController::BUILT_IN_PROFILE_SLUGS,
+        ...array_keys(\App\Http\Controllers\PortalPageController::DEDICATED_PAGE_ROUTES),
+    ])->map(fn ($slug) => '/page/'.$slug);
     $cmsPageLinks = collect($navbarGroups)
         ->except('Berita')
         ->flatMap(fn ($group) => isset($group['title']) ? [$group] : $group)
@@ -43,9 +46,9 @@
     </div>
 
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {{-- Logo dan menu satu baris mulai 1280px; di bawahnya menu dibuka lewat tombol dan muncul tepat di bawah baris logo. --}}
-        <div class="flex flex-wrap items-center justify-between gap-x-6 xl:flex-nowrap">
-            <div class="flex min-h-20 min-w-0 flex-1 items-center justify-between gap-4 xl:flex-none">
+        {{-- Logo dan menu satu baris mulai 1024px; di bawahnya menu dibuka lewat tombol dan muncul tepat di bawah baris logo. --}}
+        <div class="flex flex-wrap items-center justify-between gap-x-6 lg:flex-nowrap lg:gap-x-4 xl:gap-x-6">
+            <div class="flex min-h-20 min-w-0 flex-1 items-center justify-between gap-4 lg:flex-none">
                 <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3" aria-label="DKPP Kota Jayapura, Beranda">
                     <img
                         src="{{ $site['logo_url'] ?? asset('images/logo-kota-jayapura.png') }}"
@@ -56,7 +59,7 @@
                     >
                     <span class="min-w-0">
                         <span class="block text-xs font-semibold text-leaf">Prasetya Adi Karya</span>
-                        <span class="mt-0.5 block max-w-xs font-heading text-sm font-bold leading-tight text-forest-emerald sm:max-w-md sm:text-base xl:max-w-[15rem]">
+                        <span class="mt-0.5 block max-w-xs font-heading text-sm font-bold leading-tight text-forest-emerald sm:max-w-md sm:text-base lg:max-w-[11rem] lg:text-sm xl:max-w-[15rem] xl:text-base">
                             Dinas Ketahanan Pangan dan Pertanian
                         </span>
                         <span class="mt-0.5 block text-xs font-medium text-muted">Kota Jayapura</span>
@@ -66,7 +69,7 @@
                 <button
                     id="dkpp-menu-toggle"
                     type="button"
-                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-forest-emerald hover:bg-forest-emerald/5 active:bg-forest-emerald/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-harvest xl:hidden"
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-forest-emerald hover:bg-forest-emerald/5 active:bg-forest-emerald/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-harvest lg:hidden"
                     aria-controls="dkpp-primary-nav"
                     aria-expanded="false"
                     aria-label="Buka navigasi"
@@ -77,8 +80,8 @@
                 </button>
             </div>
 
-        <nav id="dkpp-primary-nav" aria-label="Navigasi utama" class="hidden w-full border-t border-slate-200 pb-4 xl:block xl:w-auto xl:border-0 xl:pb-0">
-            <ul class="flex flex-col gap-1 py-3 xl:flex-row xl:items-center xl:gap-1 xl:py-0">
+        <nav id="dkpp-primary-nav" aria-label="Navigasi utama" class="hidden w-full border-t border-slate-200 pb-4 lg:block lg:w-auto lg:border-0 lg:pb-0">
+            <ul class="flex flex-col gap-1 py-3 lg:flex-row lg:items-center lg:gap-0.5 lg:py-0 xl:gap-1">
                 <li>
                     <a @class(['nav-link', 'nav-link-active' => request()->routeIs('home')]) href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Beranda</a>
                 </li>
@@ -133,6 +136,7 @@
                         <ul id="layanan-menu" class="nav-dropdown-menu hidden" hidden>
                             <li><a class="dropdown-link" href="{{ route('layanan.index') }}">Semua layanan</a></li>
                             <li><a @class(['dropdown-link', 'dropdown-link-active' => request()->routeIs('layanan.standar')]) href="{{ route('layanan.standar') }}" @if (request()->routeIs('layanan.standar')) aria-current="page" @endif>Standar pelayanan</a></li>
+                            <li><a @class(['dropdown-link', 'dropdown-link-active' => request()->routeIs('layanan.maklumat')]) href="{{ route('layanan.maklumat') }}" @if (request()->routeIs('layanan.maklumat')) aria-current="page" @endif>Maklumat pelayanan</a></li>
                             <li><a @class(['dropdown-link', 'dropdown-link-active' => request()->routeIs('layanan.pengajuan')]) href="{{ route('layanan.pengajuan') }}" @if (request()->routeIs('layanan.pengajuan')) aria-current="page" @endif>Pengajuan daring</a></li>
                         </ul>
                     </div>
@@ -152,6 +156,9 @@
                             @endforeach
                         </ul>
                     </div>
+                </li>
+                <li>
+                    <a @class(['nav-link', 'nav-link-active' => request()->routeIs('galeri')]) href="{{ route('galeri') }}" @if (request()->routeIs('galeri')) aria-current="page" @endif>Galeri</a>
                 </li>
             </ul>
         </nav>

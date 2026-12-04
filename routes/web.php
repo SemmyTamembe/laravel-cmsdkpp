@@ -48,6 +48,7 @@ Route::middleware(AppendPortalSharedData::class)->group(function (): void {
     Route::get('/layanan-publik', [PortalPageController::class, 'serviceIndex'])->name('layanan.index');
     Route::prefix('layanan-publik')->name('layanan.')->group(function () {
         Route::view('/standar-pelayanan', 'pages.layanan-publik.standar')->name('standar');
+        Route::get('/maklumat-pelayanan', [PortalPageController::class, 'serviceCharter'])->name('maklumat');
         Route::get('/pengajuan-daring', [PortalPageController::class, 'serviceRequest'])->name('pengajuan');
         Route::post('/pengajuan-daring', [LayananPublikController::class, 'store'])
             ->middleware('throttle:10,1')
@@ -61,11 +62,14 @@ Route::middleware(AppendPortalSharedData::class)->group(function (): void {
     Route::prefix('publikasi-ppid')->name('publikasi.')->group(function () {
         Route::get('/dokumen', [PortalPageController::class, 'documents'])->name('dokumen');
         Route::get('/berita', [PortalPageController::class, 'newsIndex'])->name('berita.index');
+        Route::permanentRedirect('/galeri', '/galeri');
         // Berita CMS dialihkan ke /post/{slug}; slug program LPPD tetap dirender di sini.
         Route::get('/berita/{slug}', [PortalPageController::class, 'newsDetail'])
             ->where('slug', '[A-Za-z0-9-]+')
             ->name('berita.show');
     });
+
+    Route::get('/galeri', [PortalPageController::class, 'gallery'])->name('galeri');
 
     Route::view('/kontak', 'pages.kontak')->name('kontak');
 });
