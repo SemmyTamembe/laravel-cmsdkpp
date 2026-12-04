@@ -32,9 +32,14 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          max-connections: 1
+          timeout: 120000
           server-dir: ./
           exclude: |
             **/.git*
             **/.git*/**
             **/node_modules/**
             **/.env
+            **/tests/**
+            **/storage/logs/**
